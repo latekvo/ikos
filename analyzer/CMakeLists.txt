@@ -38,7 +38,7 @@
 #
 #*****************************************************************************/
 
-cmake_minimum_required(VERSION 3.4.3 FATAL_ERROR)
+cmake_minimum_required(VERSION 3.5 FATAL_ERROR)
 
 if (POLICY CMP0074)
   cmake_policy(SET CMP0074 NEW)
@@ -280,7 +280,7 @@ add_executable(ikos-analyzer
 if (IKOS_LINK_LLVM_DYLIB)
   set(IKOS_ANALYZER_LLVM_LIBS "LLVM")
 else()
-  llvm_map_components_to_libnames(IKOS_ANALYZER_LLVM_LIBS
+  get_llvm_libraries(IKOS_ANALYZER_LLVM_LIBS
     core
     ipo
     irreader

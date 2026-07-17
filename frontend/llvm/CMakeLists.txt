@@ -38,7 +38,7 @@
 #
 #*****************************************************************************/
 
-cmake_minimum_required(VERSION 3.4.3 FATAL_ERROR)
+cmake_minimum_required(VERSION 3.5 FATAL_ERROR)
 
 if (POLICY CMP0074)
   cmake_policy(SET CMP0074 NEW)
@@ -172,7 +172,7 @@ add_library(ikos-pp-lib
 if (IKOS_LINK_LLVM_DYLIB)
   set(IKOS_PP_LIB_LLVM_LIBS "LLVM")
 else()
-  llvm_map_components_to_libnames(IKOS_PP_LIB_LLVM_LIBS
+  get_llvm_libraries(IKOS_PP_LIB_LLVM_LIBS
     core
     support
     transformutils
@@ -190,7 +190,7 @@ add_executable(ikos-pp src/ikos_pp.cpp)
 if (IKOS_LINK_LLVM_DYLIB)
   set(IKOS_PP_BIN_LLVM_LIBS "LLVM")
 else()
-  llvm_map_components_to_libnames(IKOS_PP_BIN_LLVM_LIBS
+  get_llvm_libraries(IKOS_PP_BIN_LLVM_LIBS
     aggressiveinstcombine
     analysis
     asmparser
@@ -234,7 +234,7 @@ add_library(ikos-llvm-to-ar
 if (IKOS_LINK_LLVM_DYLIB)
   set(IKOS_LLVM_TO_AR_LLVM_LIBS "LLVM")
 else()
-  llvm_map_components_to_libnames(IKOS_LLVM_TO_AR_LLVM_LIBS
+  get_llvm_libraries(IKOS_LLVM_TO_AR_LLVM_LIBS
     core
     support
     transformutils
@@ -257,7 +257,7 @@ add_executable(ikos-import src/ikos_import.cpp)
 if (IKOS_LINK_LLVM_DYLIB)
   set(IKOS_IMPORT_LLVM_LIBS "LLVM")
 else()
-  llvm_map_components_to_libnames(IKOS_IMPORT_LLVM_LIBS
+  get_llvm_libraries(IKOS_IMPORT_LLVM_LIBS
     core
     ipo
     irreader

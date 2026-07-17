@@ -95,3 +95,41 @@ if (NOT LLVM_FOUND)
     FAIL_MESSAGE
       "Could NOT find LLVM. Please provide -DLLVM_CONFIG_EXECUTABLE=/path/to/llvm-config")
 endif()
+
+# get_llvm_libraries(OUTPUT_VAR component1 component2 ...)
+#
+# Resolve a list of LLVM component names to the libraries to link against, using
+# `llvm-config`. Unlike llvm_map_components_to_libnames, this also works on
+# installations that only ship the shared libLLVM library and no static
+# per-component archives (e.g. Arch Linux, which provides libLLVM-14.so but no
+# libLLVMCore.a, libLLVMSupport.a, ...).
+#
+# `--libfiles` returns the shared libLLVM when it is available, or the static
+# per-component archives otherwise. In the latter case we must also append the
+# system libraries those archives depend on (`--system-libs`, e.g. -lz -ltinfo);
+# it is empty and harmless when linking against the shared library.
+function(get_llvm_libraries OUTPUT_VAR)
+  execute_process(
+    COMMAND "${LLVM_CONFIG_EXECUTABLE}" --libfiles ${ARGN}
+    RESULT_VARIABLE HAD_ERROR
+    OUTPUT_VARIABLE LLVM_LIBRARIES
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+  )
+  if (HAD_ERROR)
+    message(FATAL_ERROR "llvm-config --libfiles failed with status: ${HAD_ERROR}")
+  endif()
+
+  execute_process(
+    COMMAND "${LLVM_CONFIG_EXECUTABLE}" --system-libs ${ARGN}
+    RESULT_VARIABLE HAD_ERROR
+    OUTPUT_VARIABLE LLVM_SYSTEM_LIBS
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+  )
+  if (HAD_ERROR)
+    message(FATAL_ERROR "llvm-config --system-libs failed with status: ${HAD_ERROR}")
+  endif()
+
+  separate_arguments(LLVM_LIBRARIES)
+  separate_arguments(LLVM_SYSTEM_LIBS)
+  set(${OUTPUT_VAR} ${LLVM_LIBRARIES} ${LLVM_SYSTEM_LIBS} PARENT_SCOPE)
+endfunction()
